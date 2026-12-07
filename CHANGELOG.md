@@ -35,6 +35,28 @@ decisions lives in `docs/`.
   project extracts no trace context from untrusted input, so real exposure was low.
 - All three are recorded as floors in `constraints.txt`. Found by the scheduled
   dependency audit of 2026-11-23.
+- Raise the floor for `filelock` to `>= 4.3.0` (4.2.4 -> 4.3.3), fixing 30
+  advisories, e.g. CVE-2026-144405 (29 fixed in 4.3.0, one in 4.2.12). Almost all
+  concern lock types that this project's dependencies do not use
+  (`ReadWriteLock`, `SoftReadWriteLock`, `StrictSoftFileLock`, the async locks)
+  or Windows; the one affecting the plain `FileLock` on Unix needs another local
+  account to create the lock file first. Transitive via `torch`, `virtualenv`
+  and `pip-audit`; the project does not import `filelock`, so real exposure was
+  low.
+- Raise the floor for `mlflow` to `>= 3.18.0` (3.17.2 -> 3.18.0) for
+  CVE-2026-53995 (CVSS 3.1 8.2, High): path traversal through crafted trace IDs
+  sent to a tracking server that uses the `FileStore` backend. The advisory's
+  fixed version moved from 3.17.2 to 3.18.0, which validates trace IDs further
+  in `FileStore`. `mlflow` pins `mlflow-skinny` and `mlflow-tracing` exactly, so
+  all three were upgraded together; 3.18.0 also adds `python-multipart`. The
+  project's tracking store is SQLite, not `FileStore`, so real exposure was low.
+  The upgrade migrates `mlflow.db` to a new schema, one way: in testing, MLflow
+  3.18.0 migrated a 3.17.2 SQLite database the first time it opened it. Back up
+  `mlflow.db` before installing the new lock files, then run
+  `mlflow db upgrade sqlite:///mlflow.db`. `models:/` downloads no longer include
+  `registered_model_meta`; `model.onnx` is unchanged.
+- Both are recorded as floors in `constraints.txt`. Found by the scheduled
+  dependency audit of 2026-12-07.
 
 ### Added
 
