@@ -30,6 +30,22 @@ English: [CHANGELOG.md](CHANGELOG.md)
   一起升級（1.45.1 → 1.45.2、0.66b1 → 0.66b2）。經 MLflow 間接引入；本專案不從不可信的
   輸入擷取 trace context，實際暴露風險低。
 - 三者皆以下限形式記錄於 `constraints.txt`。由 2026-11-23 的排程 dependency audit 發現。
+- 將 `filelock` 的下限提高至 `>= 4.3.0`（4.2.4 → 4.3.3），修補 30 項漏洞公告，例如
+  CVE-2026-144405（29 項在 4.3.0 修補，1 項在 4.2.12 修補）。幾乎全部涉及本專案的依賴
+  沒有使用的鎖類型（`ReadWriteLock`、`SoftReadWriteLock`、`StrictSoftFileLock`、非同步鎖）
+  或 Windows；唯一影響 Unix 上一般 `FileLock` 的一項，需要另一個本機帳號先建立鎖檔。經
+  `torch`、`virtualenv` 與 `pip-audit` 間接引入；本專案沒有直接使用 `filelock`，實際暴露
+  風險低。
+- 將 `mlflow` 的下限提高至 `>= 3.18.0`（3.17.2 → 3.18.0），修補 CVE-2026-53995（CVSS 3.1
+  8.2，High）：對使用 `FileStore` 後端的 tracking server 送出特製的 trace ID，可造成路徑
+  穿越。公告的修正版本從 3.17.2 改為 3.18.0，3.18.0 在 `FileStore` 對 trace ID 加入了進一步
+  的驗證。`mlflow` 精確釘選 `mlflow-skinny` 與 `mlflow-tracing` 的版本，因此三個套件一起
+  升級；3.18.0 另外新增了 `python-multipart` 依賴。本專案的 tracking 後端是 SQLite 而不是
+  `FileStore`，實際暴露風險低。升級會把 `mlflow.db` 遷移到新的資料庫結構，而且無法還原：
+  測試中，MLflow 3.18.0 第一次開啟 3.17.2 的 SQLite 資料庫時就完成了遷移。請在安裝新的
+  鎖定檔之前備份 `mlflow.db`，再執行 `mlflow db upgrade sqlite:///mlflow.db`。`models:/`
+  下載的內容不再包含 `registered_model_meta`，`model.onnx` 不受影響。
+- 兩者皆以下限形式記錄於 `constraints.txt`。由 2026-12-07 的排程 dependency audit 發現。
 
 ### 新增
 

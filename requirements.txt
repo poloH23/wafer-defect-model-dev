@@ -119,7 +119,7 @@ fastapi==0.141.1
     # via
     #   -c requirements-dev.txt
     #   mlflow-skinny
-filelock==4.2.4
+filelock==4.3.3
     # via
     #   -c constraints.txt
     #   -c requirements-dev.txt
@@ -259,16 +259,16 @@ ml-dtypes==0.6.0
     #   onnx
     #   onnx-ir
     #   onnxscript
-mlflow==3.17.2
+mlflow==3.18.0
     # via
     #   -c constraints.txt
     #   -c requirements-dev.txt
     #   -r requirements.in
-mlflow-skinny==3.17.2
+mlflow-skinny==3.18.0
     # via
     #   -c requirements-dev.txt
     #   mlflow
-mlflow-tracing==3.17.2
+mlflow-tracing==3.18.0
     # via
     #   -c requirements-dev.txt
     #   mlflow
@@ -529,6 +529,10 @@ python-dotenv==1.2.3
     #   -r requirements.in
     #   mlflow-skinny
     #   pydantic-settings
+python-multipart==0.0.34
+    # via
+    #   -c requirements-dev.txt
+    #   mlflow-skinny
 pyyaml==6.0.3
     # via
     #   -c requirements-dev.txt
